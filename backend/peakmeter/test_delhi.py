@@ -5,6 +5,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 from peakmeter.analyze import analyze
+from peakmeter.errors import ValidationError
 from peakmeter.tariff import bill, bill_breakdown, detect_cliffs, fixed_charge, load_tariff
 
 brpl = load_tariff("bses_brpl")
@@ -85,5 +86,48 @@ assert "(estimate)" in r_stale["explanation"]
 
 # 7. BYPL loads cleanly too
 assert bill(300, bypl, sanctioned_load_kw=2, subsidy_opted_in=False, billing_month="2026-10") > 0
+
+# 8. What-if simulation: cutting heater from 3h to 1h over remaining 12 days drops 410 -> 362 units
+r_wi = analyze({
+    "utility": "bses_brpl",
+    "sanctioned_load_kw": 3,
+    "subsidy_opted_in": True,
+    "billing_month": "2026-12",
+    "manual": {"units_so_far": 246, "days_elapsed": 18, "billing_days": 30},
+    "appliances": [
+        {"name": "heater", "watts": 2000, "hours_per_day": 3},
+        {"name": "geyser", "watts": 1500, "hours_per_day": 1},
+    ],
+    "what_if": {"appliance_hours": {"heater": 1.0}},
+})
+assert r_wi["projected_units"] == 410
+assert r_wi["what_if"]["projected_units"] == 362
+assert r_wi["what_if"]["delta_units"] == -48
+assert r_wi["what_if"]["bill_savings"] > 500
+assert r_wi["what_if"]["next_slab_at"] == 400
+assert r_wi["what_if"]["cliff_is_estimate"] is True
+
+# 9. Consistent structured ValidationError shape (code, message, field)
+def _expect_err(payload, expected_code, expected_field):
+    try:
+        analyze(payload)
+        raise AssertionError(f"Expected ValidationError for {expected_code}")
+    except ValidationError as exc:
+        d = exc.to_dict()
+        assert d["error"]["code"] == expected_code, d
+        assert d["error"]["field"] == expected_field, d
+        assert isinstance(d["error"]["message"], str) and d["error"]["message"], d
+
+_expect_err({}, "MISSING_FIELD", "manual")
+_expect_err({"manual": {"days_elapsed": 10, "billing_days": 30}}, "MISSING_FIELD", "manual.units_so_far")
+_expect_err({"utility": "nope", "manual": {"units_so_far": 100, "days_elapsed": 10, "billing_days": 30}}, "UNKNOWN_UTILITY", "utility")
+_expect_err({"utility": "bses_brpl", "sanctioned_load_kw": -1, "manual": {"units_so_far": 100, "days_elapsed": 10, "billing_days": 30}}, "OUT_OF_RANGE", "sanctioned_load_kw")
+_expect_err({"utility": "bses_brpl", "billing_month": "2026-13", "manual": {"units_so_far": 100, "days_elapsed": 10, "billing_days": 30}}, "INVALID_FORMAT", "billing_month")
+_expect_err({"utility": "bses_brpl", "manual": {"units_so_far": 100, "days_elapsed": 0, "billing_days": 30}}, "OUT_OF_RANGE", "manual.days_elapsed")
+_expect_err({
+    "utility": "bses_brpl",
+    "manual": {"units_so_far": 100, "days_elapsed": 10, "billing_days": 30},
+    "appliances": [{"name": "heater", "watts": 2000, "hours_per_day": 25}],
+}, "OUT_OF_RANGE", "appliances[0].hours_per_day")
 
 print("all delhi tests passed")

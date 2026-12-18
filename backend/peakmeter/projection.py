@@ -1,8 +1,19 @@
+from .errors import ValidationError
+
+
 def project_units(units_so_far: float, days_elapsed: int, billing_days: int) -> int:
     if days_elapsed <= 0 or billing_days < days_elapsed:
-        raise ValueError("days_elapsed must be > 0 and <= billing_days")
+        raise ValidationError(
+            "OUT_OF_RANGE",
+            "days_elapsed must be > 0 and <= billing_days",
+            "manual.days_elapsed",
+        )
     if units_so_far < 0:
-        raise ValueError("units_so_far cannot be negative")
+        raise ValidationError(
+            "OUT_OF_RANGE",
+            "units_so_far cannot be negative",
+            "manual.units_so_far",
+        )
     return round(units_so_far / days_elapsed * billing_days)
 
 

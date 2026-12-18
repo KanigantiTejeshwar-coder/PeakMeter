@@ -10,16 +10,19 @@ import copy
 from datetime import date
 import json
 from pathlib import Path
+from .errors import ValidationError
 
 TARIFF_DIR = Path(__file__).parent / "tariffs"
 
 
 def load_tariff(utility: str) -> dict:
     """Load a utility tariff JSON by safe name."""
+    if not isinstance(utility, str) or not utility.strip():
+        raise ValidationError("MISSING_FIELD", "utility must be a non-empty string", "utility")
     safe = "".join(c for c in utility if c.isalnum() or c in "-_").lower()
     path = TARIFF_DIR / f"{safe}.json"
     if not safe or not path.exists():
-        raise ValueError(f"Unknown utility '{utility}'")
+        raise ValidationError("UNKNOWN_UTILITY", f"Unknown utility '{utility}'", "utility")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -61,7 +64,7 @@ def energy_charge(units: float, tariff: dict) -> float:
 def fixed_charge(sanctioned_load_kw: float, tariff: dict) -> float:
     """Calculate monthly fixed charges from load slabs or flat fixed_charge."""
     if sanctioned_load_kw < 0:
-        raise ValueError("sanctioned_load_kw cannot be negative")
+        raise ValidationError("OUT_OF_RANGE", "sanctioned_load_kw cannot be negative", "sanctioned_load_kw")
     load_slabs = tariff.get("fixed_charges_per_kw")
     if not load_slabs:
         return float(tariff.get("fixed_charge", 0.0))
