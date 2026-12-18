@@ -66,3 +66,4 @@ Outputs:
   ResultsTableName:
     Description: DynamoDB table for saved PeakMeter results
     Value: !Ref ResultsTable
+
