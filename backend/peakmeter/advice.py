@@ -1,12 +1,20 @@
 import math
-from .tariff import bill, slab_info
+from .tariff import bill, detect_cliffs
 
 
-def build_advice(projected_units, tariff, appliances, days_remaining):
+def build_advice(projected_units, tariff, appliances, days_remaining,
+                 sanctioned_load_kw=1.0, subsidy_opted_in=False,
+                 ppac_override=None, billing_month=None):
     """Cut every appliance by the same % so the projection lands on the
-    top of the previous slab. Returns (advice_list, note)."""
-    info = slab_info(projected_units, tariff)
-    lower = info["lower"]
+    top of the previous cliff/slab. Returns (advice_list, note)."""
+    cliff = detect_cliffs(
+        projected_units, tariff,
+        sanctioned_load_kw=sanctioned_load_kw,
+        subsidy_opted_in=subsidy_opted_in,
+        ppac_override=ppac_override,
+        billing_month=billing_month,
+    )
+    lower = cliff["lower_cliff"]
     if lower == 0:
         return [], "Already in the lowest slab."
     if days_remaining <= 0:
@@ -22,7 +30,21 @@ def build_advice(projected_units, tariff, appliances, days_remaining):
                     f"month would not bring you down to {lower} units.")
 
     fraction = need / capacity
-    total_saving = round(bill(projected_units, tariff) - bill(lower, tariff), 2)
+    bill_now = bill(
+        projected_units, tariff,
+        sanctioned_load_kw=sanctioned_load_kw,
+        subsidy_opted_in=subsidy_opted_in,
+        ppac_override=ppac_override,
+        billing_month=billing_month,
+    )
+    bill_target = bill(
+        lower, tariff,
+        sanctioned_load_kw=sanctioned_load_kw,
+        subsidy_opted_in=subsidy_opted_in,
+        ppac_override=ppac_override,
+        billing_month=billing_month,
+    )
+    total_saving = round(max(0.0, bill_now - bill_target), 2)
     advice = []
     for a, k in zip(appliances, kwh_day):
         if k <= 0:

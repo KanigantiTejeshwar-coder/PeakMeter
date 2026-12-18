@@ -10,7 +10,11 @@ def template_explanation(r: dict) -> str:
     s = (f"At your current pace you will use about {r['projected_units']} units and "
          f"pay about Rs {r['projected_bill']} (slab {r['current_slab']}).")
     if r["units_to_cliff"] is not None:
-        s += f" You are {r['units_to_cliff']} units away from the next slab."
+        s += f" You are {r['units_to_cliff']} units away from the next cliff."
+        cliff = r.get("cliff") or {}
+        if cliff.get("cliff_penalty_estimate") is not None:
+            est = " (estimate)" if cliff.get("is_estimate") else ""
+            s += f" Crossing it adds ~Rs {cliff['cliff_penalty_estimate']}{est}."
     if r["advice"]:
         cuts = ", ".join(f"{a['appliance']} by {a['cut_minutes_per_day']} min/day"
                          for a in r["advice"])

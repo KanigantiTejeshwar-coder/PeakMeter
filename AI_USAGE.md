@@ -4,5 +4,5 @@ This file records all AI tools used during the development of PeakMeter for the 
 
 | Date | Tool / Model | Purpose | Notes |
 | :--- | :--- | :--- | :--- |
-| 2026-12-18 | Antigravity (Gemini 4 Hydrogen) | Repository setup, environment debugging, official tariff research, and creating verified JSON tariff/PPAC configurations | All tariff numbers cross-checked against official DERC/BSES/TNERC/TNPDCL portals; unconfirmed line-item mechanics explicitly marked `verified: false` pending redacted bill verification. |
+| 2026-12-18 | Antigravity (Gemini 4 Hydrogen) | Generalized data-driven tariff engine (`tariff.py`), cliff detection, line-item breakdown, PPAC staleness warnings, `subsidy_opted_in` flag, and edge tests (`test_delhi.py`) | Deterministic arithmetic only; uncertain tax/subsidy flags remain configurable in JSON and labeled as estimates when `verified: false`. |
 
