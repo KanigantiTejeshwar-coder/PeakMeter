@@ -1,0 +1,13 @@
+{
+  "utility": "SAMPLE - DUMMY NUMBERS, NOT A REAL TARIFF",
+  "source": "FILL IN: official tariff order URL + date before the demo",
+  "mode": "cliff",
+  "fixed_charge": 0,
+  "duty_percent": 0,
+  "slabs": [
+    {"upto": 100, "rate": 3.0},
+    {"upto": 300, "rate": 5.0},
+    {"upto": 400, "rate": 6.5},
+    {"upto": null, "rate": 8.0}
+  ]
+}
