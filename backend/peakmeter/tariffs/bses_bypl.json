@@ -3,39 +3,41 @@
   "utility_code": "bses_bypl",
   "billing_cycle": "monthly",
   "billing_days_default": 30,
-  "source": "DERC Tariff Order for FY 2021-22 (Petition No. 02/2021), dated 2021-09-30",
+  "source": "DERC Tariff Order for FY 2021-22 (Petition No. 02/2021), dated 2021-09-30; Tariff Schedule Pages 5-8 of 14",
   "source_url": "https://www.derc.gov.in",
   "order_date": "2021-09-30",
   "mode": "telescopic",
   "slabs": [
-    {"upto": 200, "rate": 3.00, "verified": true},
-    {"upto": 400, "rate": 4.50, "verified": true},
-    {"upto": 800, "rate": 6.50, "verified": true},
-    {"upto": 1200, "rate": 7.00, "verified": true},
-    {"upto": null, "rate": 8.00, "verified": true}
+    {"upto": 200, "rate": 3.00, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
+    {"upto": 400, "rate": 4.50, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
+    {"upto": 800, "rate": 6.50, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
+    {"upto": 1200, "rate": 7.00, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
+    {"upto": null, "rate": 8.00, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"}
   ],
   "fixed_charges_per_kw": [
-    {"upto_kw": 2, "rate": 20.0, "verified": true},
-    {"upto_kw": 5, "rate": 50.0, "verified": true},
-    {"upto_kw": 15, "rate": 100.0, "verified": true},
-    {"upto_kw": 25, "rate": 200.0, "verified": true},
-    {"upto_kw": null, "rate": 250.0, "verified": true}
+    {"upto_kw": 2, "rate": 20.0, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1(A) & Note 1, Page 5 of 14"},
+    {"upto_kw": 5, "rate": 50.0, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1(B) & Note 1, Page 5 of 14"},
+    {"upto_kw": 15, "rate": 100.0, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1(C) & Note 1, Page 5 of 14"},
+    {"upto_kw": 25, "rate": 200.0, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1(D) & Note 1, Page 5 of 14"},
+    {"upto_kw": null, "rate": 250.0, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1(E) & Note 1, Page 5 of 14"}
   ],
   "surcharges": {
     "deficit_recovery": {
       "percent": 8.0,
       "base": "energy_plus_fixed",
       "verified": true,
-      "source_url": "https://www.bsesdelhi.com",
-      "note": "8% surcharge towards recovery of accumulated deficit on basic fixed + energy charges"
+      "clause": "Tariff Schedule FY 2021-22, Clause 7(a), Page 7 of 14",
+      "source_url": "https://www.derc.gov.in",
+      "note": "8% towards recovery of accumulated deficit on basic Fixed Charges and Energy Charges only (excluding LPSC, Arrears, Electricity Tax/Duty, PPAC, Load Violation Surcharge)"
     },
     "pension_trust": {
       "percent": 7.0,
       "base": "energy_plus_fixed",
       "verified": true,
+      "clause": "Tariff Schedule FY 2021-22, Clause 7(b), Page 7 of 14",
       "source_url": "https://www.derc.gov.in",
       "order_date": "2021-09-30",
-      "note": "7% Pension Trust surcharge on basic fixed + energy charges (revised from 5% to 7% effective 2021-10-01)"
+      "note": "7% towards recovery of Pension Trust Charges of erstwhile DVB Employees/Pensioners on basic Fixed Charges and Energy Charges only"
     }
   },
   "ppac_config": "ppac_bses_bypl",
@@ -43,7 +45,8 @@
     "percent": 5.0,
     "base": "energy_charges",
     "verified": false,
-    "note": "Statutory 5% electricity tax. Base options: energy_charges | energy_plus_ppac | energy_plus_fixed | pre_tax_total. Unconfirmed from a real BSES bill."
+    "clause": "Tariff Schedule FY 2021-22, Clause 14, Page 8 of 14 (exclusive of electricity duty/taxes)",
+    "note": "Statutory 5% electricity tax. Base options: energy_charges | energy_plus_ppac | energy_plus_fppas_energy_plus_deficit8_energy | pre_tax_total. Real >400-unit bill used energy + energy_fppas + 8%_on_energy; synthetic 210-unit demo used energy_charges."
   },
   "subsidy": {
     "verified": false,
