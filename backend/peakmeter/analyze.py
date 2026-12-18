@@ -47,13 +47,13 @@ def analyze(payload: dict) -> dict:
     warnings = []
     if breakdown["ppac"]["warning"]:
         warnings.append(breakdown["ppac"]["warning"])
-    if subsidy_opted_in and not breakdown["subsidy_verified"]:
+    if subsidy_opted_in and breakdown["subsidy_status"] == "unverified":
         warnings.append(
-            "Subsidy rules and cliff penalty are estimates until confirmed against a real bill."
+            "201-400 unit subsidy base is unverified; cliff_penalty_min/max and subsidy are estimates."
         )
-    if not breakdown["electricity_tax_verified"]:
+    if breakdown["electricity_tax_status"] == "validated_on_real_bill_high_consumption":
         warnings.append(
-            "Electricity tax base is an estimate until confirmed against a real bill."
+            "Electricity tax base was validated on a high-consumption real bill; a small-load domestic bill has not been seen."
         )
 
     result = {
@@ -63,6 +63,9 @@ def analyze(payload: dict) -> dict:
         "current_slab": info["label"],
         "next_slab_at": cliff["next_cliff_at"],
         "units_to_cliff": cliff["units_to_cliff"],
+        "cliff_penalty_min": cliff["cliff_penalty_min"],
+        "cliff_penalty_max": cliff["cliff_penalty_max"],
+        "cliff_is_estimate": cliff["cliff_is_estimate"],
         "subsidy_opted_in": subsidy_opted_in,
         "cliff": cliff,
         "breakdown": breakdown,

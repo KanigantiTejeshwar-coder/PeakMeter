@@ -6,6 +6,7 @@ mode "telescopic": each slab's units are billed at that slab's rate (normal prog
 All surcharges, PPAC, electricity tax, fixed charges, and subsidy rules are
 data-driven from JSON configs under tariffs/.
 """
+import copy
 from datetime import date
 import json
 from pathlib import Path
@@ -71,7 +72,8 @@ def fixed_charge(sanctioned_load_kw: float, tariff: dict) -> float:
 
 
 def _compute_base(base_name: str, energy: float, fixed: float,
-                  ppac: float = 0.0, surcharges: float = 0.0, tax: float = 0.0) -> float:
+                  ppac: float = 0.0, surcharges: float = 0.0, tax: float = 0.0,
+                  fppas_energy: float = 0.0, deficit8_energy: float = 0.0) -> float:
     bases = {
         "energy_charges": energy,
         "fixed_charges": fixed,
@@ -79,6 +81,7 @@ def _compute_base(base_name: str, energy: float, fixed: float,
         "energy_plus_ppac": energy + ppac,
         "energy_plus_fixed_plus_ppac": energy + fixed + ppac,
         "energy_plus_fixed_plus_surcharges": energy + fixed + surcharges,
+        "energy_plus_fppas_energy_plus_deficit8_energy": energy + fppas_energy + deficit8_energy,
         "pre_tax_total": energy + fixed + surcharges + ppac,
         "total_bill": energy + fixed + surcharges + ppac + tax,
     }
@@ -201,8 +204,11 @@ def bill_breakdown(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
     fixed = round(fixed_charge(sanctioned_load_kw, tariff), 2)
 
     ppac_meta = ppac_info(tariff, ppac_override=ppac_override, billing_month=billing_month)
+    ppac_pct = ppac_meta["percent"]
+    fppas_energy = round(energy * ppac_pct / 100.0, 2)
+    fppas_fixed = round(fixed * ppac_pct / 100.0, 2) if ppac_meta["base"] == "energy_plus_fixed" else 0.0
     ppac_amt = round(
-        _compute_base(ppac_meta["base"], energy, fixed) * ppac_meta["percent"] / 100.0, 2
+        _compute_base(ppac_meta["base"], energy, fixed) * ppac_pct / 100.0, 2
     )
 
     surcharges_cfg = tariff.get("surcharges", {})
@@ -212,18 +218,22 @@ def bill_breakdown(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
         surcharges_detail[name] = round(base_val * cfg["percent"] / 100.0, 2)
     surcharges_total = round(sum(surcharges_detail.values()), 2)
 
+    deficit_pct = float(surcharges_cfg.get("deficit_recovery", {}).get("percent", 0.0))
+    deficit8_energy = round(energy * deficit_pct / 100.0, 2)
+
     tax_cfg = tariff.get("electricity_tax")
     if tax_cfg:
         tax_base = _compute_base(
             tax_cfg.get("base", "energy_charges"),
             energy, fixed, ppac_amt, surcharges_total,
+            fppas_energy=fppas_energy, deficit8_energy=deficit8_energy,
         )
         tax_amt = round(tax_base * tax_cfg["percent"] / 100.0, 2)
-        tax_verified = bool(tax_cfg.get("verified", True))
+        tax_status = tax_cfg.get("status", "verified_on_bill")
     else:
         duty_pct = float(tariff.get("duty_percent", 0.0))
         tax_amt = round((energy + fixed) * duty_pct / 100.0, 2)
-        tax_verified = True
+        tax_status = "documented_in_official_text"
 
     gross_bill = round(energy + fixed + surcharges_total + ppac_amt + tax_amt, 2)
 
@@ -233,7 +243,6 @@ def bill_breakdown(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
         subsidy_cfg, subsidy_opted_in,
     )
 
-    # Support alternate config where surcharges are computed after subsidy
     if subsidy_applied and not subsidy_cfg.get("surcharges_before_subsidy", True):
         post_energy_fixed = max(0.0, energy + fixed - discount)
         surcharges_detail = {
@@ -244,7 +253,7 @@ def bill_breakdown(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
         gross_bill = round(energy + fixed + surcharges_total + ppac_amt + tax_amt, 2)
 
     net_bill = round(max(0.0, gross_bill - discount), 2)
-    subsidy_verified = bool(subsidy_cfg.get("verified", True)) if subsidy_cfg else True
+    subsidy_status = subsidy_cfg.get("status", "documented_in_official_text") if subsidy_cfg else "documented_in_official_text"
 
     return {
         "units": units,
@@ -255,7 +264,9 @@ def bill_breakdown(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
         "surcharges_total": surcharges_total,
         "ppac": {
             "amount": ppac_amt,
-            "percent": ppac_meta["percent"],
+            "fppas_energy": fppas_energy,
+            "fppas_fixed": fppas_fixed,
+            "percent": ppac_pct,
             "effective_month": ppac_meta["effective_month"],
             "order_date": ppac_meta["order_date"],
             "source_url": ppac_meta["source_url"],
@@ -264,12 +275,12 @@ def bill_breakdown(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
             "overridden": ppac_meta["overridden"],
         },
         "electricity_tax": tax_amt,
-        "electricity_tax_verified": tax_verified,
+        "electricity_tax_status": tax_status,
         "gross_bill": gross_bill,
         "subsidy_opted_in": subsidy_opted_in,
         "subsidy_applied": subsidy_applied,
         "subsidy_discount": discount,
-        "subsidy_verified": subsidy_verified,
+        "subsidy_status": subsidy_status,
         "net_bill": net_bill,
     }
 
@@ -307,14 +318,20 @@ def slab_info(units: float, tariff: dict) -> dict:
 def detect_cliffs(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
                   subsidy_opted_in: bool = False, ppac_override: float | None = None,
                   billing_month: str | None = None) -> dict:
-    """Automatically detect slab and subsidy cliff boundaries around `units`."""
+    """Automatically detect slab and subsidy cliff boundaries around `units`.
+
+    When an active subsidy tier is unverified and lists `plausible_bases`,
+    computes cliff penalties under every plausible interpretation and returns
+    `cliff_penalty_min`, `cliff_penalty_max`, and `cliff_is_estimate: True`.
+    """
     slab_bounds = {s["upto"] for s in tariff["slabs"] if s["upto"] is not None}
     subsidy_cfg = tariff.get("subsidy", {})
     subsidy_active = bool(subsidy_cfg) and (
         not subsidy_cfg.get("requires_opt_in", False) or subsidy_opted_in
     )
+    subsidy_tiers = subsidy_cfg.get("tiers", [])
     subsidy_bounds = (
-        {t["upto"] for t in subsidy_cfg.get("tiers", []) if t["upto"] is not None}
+        {t["upto"] for t in subsidy_tiers if t["upto"] is not None}
         if subsidy_active else set()
     )
 
@@ -333,32 +350,64 @@ def detect_cliffs(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
             "next_cliff_at": None,
             "units_to_cliff": None,
             "cliff_type": None,
-            "cliff_penalty_estimate": None,
-            "is_estimate": False,
+            "cliff_penalty_min": None,
+            "cliff_penalty_max": None,
+            "cliff_is_estimate": False,
         }
 
     in_slab = next_cliff in slab_bounds
     in_sub = next_cliff in subsidy_bounds
     cliff_type = "both" if (in_slab and in_sub) else ("subsidy_cliff" if in_sub else "slab_boundary")
 
-    bill_at_cliff = bill(
-        next_cliff, tariff, sanctioned_load_kw=sanctioned_load_kw,
-        subsidy_opted_in=subsidy_opted_in, ppac_override=ppac_override,
-        billing_month=billing_month,
-    )
-    bill_after_cliff = bill(
-        next_cliff + 1, tariff, sanctioned_load_kw=sanctioned_load_kw,
-        subsidy_opted_in=subsidy_opted_in, ppac_override=ppac_override,
-        billing_month=billing_month,
-    )
-    penalty = round(bill_after_cliff - bill_at_cliff, 2)
-    is_estimate = bool(in_sub and not subsidy_cfg.get("verified", True))
+    # Check if any unverified subsidy tier with plausible_bases participates at next_cliff
+    unverified_tier = None
+    if in_sub:
+        for t in subsidy_tiers:
+            if t.get("status") == "unverified" and t.get("plausible_bases"):
+                unverified_tier = t
+                break
+
+    if unverified_tier:
+        penalties = []
+        for base in unverified_tier["plausible_bases"]:
+            alt = copy.deepcopy(tariff)
+            for t in alt["subsidy"]["tiers"]:
+                if t.get("upto") == unverified_tier.get("upto"):
+                    t["applies_to"] = base
+            b_at = bill(
+                next_cliff, alt, sanctioned_load_kw=sanctioned_load_kw,
+                subsidy_opted_in=subsidy_opted_in, ppac_override=ppac_override,
+                billing_month=billing_month,
+            )
+            b_after = bill(
+                next_cliff + 1, alt, sanctioned_load_kw=sanctioned_load_kw,
+                subsidy_opted_in=subsidy_opted_in, ppac_override=ppac_override,
+                billing_month=billing_month,
+            )
+            penalties.append(round(b_after - b_at, 2))
+        penalty_min = min(penalties)
+        penalty_max = max(penalties)
+        is_estimate = True
+    else:
+        b_at = bill(
+            next_cliff, tariff, sanctioned_load_kw=sanctioned_load_kw,
+            subsidy_opted_in=subsidy_opted_in, ppac_override=ppac_override,
+            billing_month=billing_month,
+        )
+        b_after = bill(
+            next_cliff + 1, tariff, sanctioned_load_kw=sanctioned_load_kw,
+            subsidy_opted_in=subsidy_opted_in, ppac_override=ppac_override,
+            billing_month=billing_month,
+        )
+        penalty_min = penalty_max = round(b_after - b_at, 2)
+        is_estimate = bool(in_sub and subsidy_cfg.get("status") == "unverified")
 
     return {
         "lower_cliff": lower,
         "next_cliff_at": next_cliff,
         "units_to_cliff": next_cliff - units,
         "cliff_type": cliff_type,
-        "cliff_penalty_estimate": penalty,
-        "is_estimate": is_estimate,
+        "cliff_penalty_min": penalty_min,
+        "cliff_penalty_max": penalty_max,
+        "cliff_is_estimate": is_estimate,
     }

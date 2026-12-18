@@ -1,0 +1,68 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: PeakMeter - Winter electricity bill forecaster (Part A Backend)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 256
+    Environment:
+      Variables:
+        RESULTS_TABLE: !Ref ResultsTable
+        PEAKMETER_USE_AGENT: "0"
+
+Resources:
+  ResultsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  PeakMeterApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+
+  PeakMeterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: peakmeter.handler.lambda_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ResultsTable
+      Events:
+        AnalyzePost:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PeakMeterApi
+            Path: /analyze
+            Method: POST
+        ResultGet:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PeakMeterApi
+            Path: /result/{id}
+            Method: GET
+
+Outputs:
+  ApiUrl:
+    Description: PeakMeter HTTP API endpoint URL
+    Value: !Sub "https://${PeakMeterApi}.execute-api.${AWS::Region}.amazonaws.com"
+  ResultsTableName:
+    Description: DynamoDB table for saved PeakMeter results
+    Value: !Ref ResultsTable

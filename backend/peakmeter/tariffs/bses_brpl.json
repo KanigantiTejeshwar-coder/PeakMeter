@@ -3,38 +3,38 @@
   "utility_code": "bses_brpl",
   "billing_cycle": "monthly",
   "billing_days_default": 30,
-  "source": "DERC Tariff Order for FY 2021-22 (Petition No. 01/2021), dated 2021-09-30; Tariff Schedule Pages 5-8 of 14",
+  "source": "Official DERC Tariff Schedule for FY 2021-22 (Petition No. 01/2021), dated 2021-09-30, Pages 5-8 of 14",
   "source_url": "https://www.derc.gov.in",
   "order_date": "2021-09-30",
   "mode": "telescopic",
   "slabs": [
-    {"upto": 200, "rate": 3.00, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
-    {"upto": 400, "rate": 4.50, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
-    {"upto": 800, "rate": 6.50, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
-    {"upto": 1200, "rate": 7.00, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
-    {"upto": null, "rate": 8.00, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"}
+    {"upto": 200, "rate": 3.00, "status": "verified_on_bill", "clause": "Official DERC Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
+    {"upto": 400, "rate": 4.50, "status": "verified_on_bill", "clause": "Official DERC Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
+    {"upto": 800, "rate": 6.50, "status": "verified_on_bill", "clause": "Official DERC Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
+    {"upto": 1200, "rate": 7.00, "status": "verified_on_bill", "clause": "Official DERC Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"},
+    {"upto": null, "rate": 8.00, "status": "verified_on_bill", "clause": "Official DERC Tariff Schedule FY 2021-22, Sr. No. 1.1, Page 5 of 14"}
   ],
   "fixed_charges_per_kw": [
-    {"upto_kw": 2, "rate": 20.0, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1(A) & Note 1, Page 5 of 14"},
-    {"upto_kw": 5, "rate": 50.0, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1(B) & Note 1, Page 5 of 14"},
-    {"upto_kw": 15, "rate": 100.0, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1(C) & Note 1, Page 5 of 14"},
-    {"upto_kw": 25, "rate": 200.0, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1(D) & Note 1, Page 5 of 14"},
-    {"upto_kw": null, "rate": 250.0, "verified": true, "clause": "Tariff Schedule FY 2021-22, Sr. No. 1.1(E) & Note 1, Page 5 of 14"}
+    {"upto_kw": 2, "rate": 20.0, "status": "documented_in_official_text", "clause": "Official DERC Tariff Schedule FY 2021-22, Sr. No. 1.1(A) & Note 1, Page 5 of 14"},
+    {"upto_kw": 5, "rate": 50.0, "status": "documented_in_official_text", "clause": "Official DERC Tariff Schedule FY 2021-22, Sr. No. 1.1(B) & Note 1, Page 5 of 14"},
+    {"upto_kw": 15, "rate": 100.0, "status": "documented_in_official_text", "clause": "Official DERC Tariff Schedule FY 2021-22, Sr. No. 1.1(C) & Note 1, Page 5 of 14"},
+    {"upto_kw": 25, "rate": 200.0, "status": "documented_in_official_text", "clause": "Official DERC Tariff Schedule FY 2021-22, Sr. No. 1.1(D) & Note 1, Page 5 of 14"},
+    {"upto_kw": null, "rate": 250.0, "status": "verified_on_bill", "clause": "Official DERC Tariff Schedule FY 2021-22, Sr. No. 1.1(E) & Note 1, Page 5 of 14"}
   ],
   "surcharges": {
     "deficit_recovery": {
       "percent": 8.0,
       "base": "energy_plus_fixed",
-      "verified": true,
-      "clause": "Tariff Schedule FY 2021-22, Clause 7(a), Page 7 of 14",
+      "status": "verified_on_bill",
+      "clause": "Official DERC Tariff Schedule FY 2021-22, Clause 7(a), Page 7 of 14",
       "source_url": "https://www.derc.gov.in",
       "note": "8% towards recovery of accumulated deficit on basic Fixed Charges and Energy Charges only (excluding LPSC, Arrears, Electricity Tax/Duty, PPAC, Load Violation Surcharge)"
     },
     "pension_trust": {
       "percent": 7.0,
       "base": "energy_plus_fixed",
-      "verified": true,
-      "clause": "Tariff Schedule FY 2021-22, Clause 7(b), Page 7 of 14",
+      "status": "verified_on_bill",
+      "clause": "Official DERC Tariff Schedule FY 2021-22, Clause 7(b), Page 7 of 14",
       "source_url": "https://www.derc.gov.in",
       "order_date": "2021-09-30",
       "note": "7% towards recovery of Pension Trust Charges of erstwhile DVB Employees/Pensioners on basic Fixed Charges and Energy Charges only"
@@ -43,50 +43,53 @@
   "ppac_config": "ppac_bses_brpl",
   "electricity_tax": {
     "percent": 5.0,
-    "base": "energy_charges",
-    "verified": false,
-    "clause": "Tariff Schedule FY 2021-22, Clause 14, Page 8 of 14 (exclusive of electricity duty/taxes)",
-    "note": "Statutory 5% electricity tax. Base options: energy_charges | energy_plus_ppac | energy_plus_fppas_energy_plus_deficit8_energy | pre_tax_total. Real >400-unit bill used energy + energy_fppas + 8%_on_energy; synthetic 210-unit demo used energy_charges."
+    "base": "energy_plus_fppas_energy_plus_deficit8_energy",
+    "status": "validated_on_real_bill_high_consumption",
+    "clause": "Official DERC Tariff Schedule FY 2021-22, Clause 14, Page 8 of 14 (exclusive of electricity duty/taxes)",
+    "note": "5% on (Energy Charges + FPPAS on Energy Charges + 8% Deficit Recovery Surcharge on Energy Charges), reproduced to the paisa on a private real BRPL bill. A small-load domestic bill has not been seen."
   },
   "subsidy": {
-    "verified": false,
+    "status": "unverified",
     "requires_opt_in": true,
     "surcharges_before_subsidy": true,
     "source_url": "https://www.delhi.gov.in",
-    "note": "Delhi Govt Voluntary Subsidy Scheme (Aadhaar linkage required). All rule flags below are configurable estimates until verified against a redacted BSES bill.",
+    "official_footer_quote": "GoNCTD vide Order No F.6/85/Power/2024/447-459 dated 14.Mar.2024 has extended subsidy to Domestic Consumers for Financial Year 24-25 of entire bill amount upto 200 Units/ month. Slab 201-400 Units/ month will get subsidy upto Rs 800/ month. No subsidy for consumption above 400 Units/month.",
     "tiers": [
       {
         "upto": 200,
         "type": "full_waiver",
         "percent": 100.0,
         "cap_rs": null,
-        "applies_to": "energy_plus_fixed",
+        "applies_to": "total_bill",
         "waive_fixed_charges": true,
         "waive_surcharges": true,
         "waive_ppac": true,
         "waive_tax": true,
-        "verified": false
+        "status": "documented_in_official_text",
+        "note": "Follows exact bill footer wording: 'entire bill amount upto 200 Units/ month'."
       },
       {
         "upto": 400,
         "type": "percent_capped",
         "percent": 50.0,
         "cap_rs": 800.0,
-        "applies_to": "energy_plus_fixed",
+        "applies_to": "energy_charges",
+        "plausible_bases": ["energy_charges", "energy_plus_fixed", "total_bill"],
         "waive_fixed_charges": false,
         "waive_surcharges": false,
         "waive_ppac": false,
         "waive_tax": false,
-        "verified": false
+        "status": "unverified",
+        "note": "Exact base of 50% subsidy (energy_charges vs energy_plus_fixed vs total_bill, capped at Rs 800/month) is unconfirmed on a real 201-400 unit bill; API returns min/max range across all plausible bases."
       },
       {
         "upto": null,
         "type": "none",
         "percent": 0.0,
         "cap_rs": 0.0,
-        "verified": true
+        "status": "documented_in_official_text",
+        "note": "No subsidy for consumption above 400 Units/month."
       }
     ]
   }
 }
-
