@@ -1,0 +1,79 @@
+{
+  "utility": "BSES Rajdhani Power Limited (BRPL) - Domestic",
+  "utility_code": "bses_brpl",
+  "billing_cycle": "monthly",
+  "billing_days_default": 30,
+  "source": "DERC Tariff Order for FY 2021-22 (Petition No. 01/2021), dated 2021-09-30",
+  "source_url": "https://www.derc.gov.in",
+  "order_date": "2021-09-30",
+  "mode": "telescopic",
+  "slabs": [
+    {"upto": 200, "rate": 3.00, "verified": true},
+    {"upto": 400, "rate": 4.50, "verified": true},
+    {"upto": 800, "rate": 6.50, "verified": true},
+    {"upto": 1200, "rate": 7.00, "verified": true},
+    {"upto": null, "rate": 8.00, "verified": true}
+  ],
+  "fixed_charges_per_kw": [
+    {"upto_kw": 2, "rate": 20.0, "verified": true},
+    {"upto_kw": 5, "rate": 50.0, "verified": true},
+    {"upto_kw": 15, "rate": 100.0, "verified": true},
+    {"upto_kw": 25, "rate": 200.0, "verified": true},
+    {"upto_kw": null, "rate": 250.0, "verified": true}
+  ],
+  "surcharges": {
+    "deficit_recovery": {
+      "percent": 8.0,
+      "base": "energy_plus_fixed",
+      "verified": true,
+      "source_url": "https://www.bsesdelhi.com",
+      "note": "8% surcharge towards recovery of accumulated deficit on basic fixed + energy charges"
+    },
+    "pension_trust": {
+      "percent": 7.0,
+      "base": "energy_plus_fixed",
+      "verified": true,
+      "source_url": "https://www.derc.gov.in",
+      "order_date": "2021-09-30",
+      "note": "7% Pension Trust surcharge on basic fixed + energy charges (revised from 5% to 7% effective 2021-10-01)"
+    }
+  },
+  "ppac_config": "ppac_bses_brpl",
+  "electricity_tax": {
+    "percent": 5.0,
+    "base": "energy_charges",
+    "verified": false,
+    "note": "Statutory 5% electricity tax. Unconfirmed from a real BSES bill whether the tax base is energy charges only or includes PPAC and/or surcharges."
+  },
+  "subsidy": {
+    "verified": false,
+    "requires_opt_in": true,
+    "source_url": "https://www.delhi.gov.in",
+    "note": "Delhi Govt Voluntary Subsidy Scheme (Aadhaar linkage required). Exact base of 50% subsidy, Rs 800 cap interaction, and waiver of fixed/surcharges/PPAC/tax at <=200 units are unconfirmed until verified against a redacted BSES bill.",
+    "tiers": [
+      {
+        "upto": 200,
+        "type": "full_waiver",
+        "percent": 100.0,
+        "cap_rs": null,
+        "verified": false
+      },
+      {
+        "upto": 400,
+        "type": "percent_capped",
+        "percent": 50.0,
+        "cap_rs": 800.0,
+        "base": "energy_plus_fixed",
+        "verified": false
+      },
+      {
+        "upto": null,
+        "type": "none",
+        "percent": 0.0,
+        "cap_rs": 0.0,
+        "verified": true
+      }
+    ]
+  }
+}
+

@@ -1,0 +1,14 @@
+{
+  "utility": "bses_bypl",
+  "charge_name": "FPPAS / PPAC",
+  "effective_month": "2026-10",
+  "order_date": "2026-12-10",
+  "source": "DERC FPPAS Order for October 2026, dated 2026-12-10",
+  "source_url": "https://www.derc.gov.in",
+  "base": "energy_plus_fixed",
+  "percent": 12.5,
+  "admissible_percent": 26.54,
+  "verified": true,
+  "note": "DERC relaxed the normative 10% FPPAS ceiling to 12.5% for October 2026 billing cycles; prudence-checked admissible FPPAS for BYPL was 26.54%. Charged on total Energy Charges + Fixed Charges."
+}
+
