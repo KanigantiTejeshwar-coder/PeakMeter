@@ -1,0 +1,6 @@
+peakmeter/tariffs/sample.json
+peakmeter/fixtures/
+peakmeter/test_*.py
+peakmeter/__pycache__/
+**/__pycache__/
+*.pyc
