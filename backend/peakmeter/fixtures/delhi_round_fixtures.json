@@ -1,10 +1,10 @@
 {
-  "description": "Invented round-number test fixtures following the verified DERC FY21-22 and private real BRPL bill formulas. No real consumer data.",
-  "ppac_percent": 10.0,
-  "billing_month": "2026-10",
+  "description": "Invented round-number test fixtures following the verified DERC FY21-22, Oct 2026 FPPAS (20.44% BRPL), and private real BRPL bill formulas. No real consumer data.",
+  "ppac_percent": 20.44,
+  "billing_date": "2026-12-18",
   "cases": [
     {
-      "name": "300_units_3kw_opted_out",
+      "name": "300_units_3kw_opted_out_oct2026_ppac",
       "utility": "bses_brpl",
       "units": 300,
       "sanctioned_load_kw": 3.0,
@@ -12,12 +12,12 @@
       "expected": {
         "energy_charge": 1050.0,
         "fixed_charge": 150.0,
-        "ppac_amount": 120.0,
+        "ppac_amount": 245.28,
         "deficit_recovery": 96.0,
         "pension_trust": 84.0,
-        "electricity_tax": 61.95,
+        "electricity_tax": 67.43,
         "subsidy_discount": 0.0,
-        "net_bill": 1561.95
+        "net_bill": 1692.71
       }
     },
     {
@@ -29,12 +29,12 @@
       "expected": {
         "energy_charge": 2150.0,
         "fixed_charge": 250.0,
-        "ppac_amount": 240.0,
+        "ppac_amount": 490.56,
         "deficit_recovery": 192.0,
         "pension_trust": 168.0,
-        "electricity_tax": 126.85,
+        "electricity_tax": 138.07,
         "subsidy_discount": 0.0,
-        "net_bill": 3126.85
+        "net_bill": 3388.63
       }
     }
   ]

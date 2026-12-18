@@ -16,7 +16,15 @@ assert fixed_charge(2, brpl) == 40.0     # <=2 kW: 20/kW
 assert fixed_charge(3, brpl) == 150.0    # >2-5 kW: 50/kW
 assert fixed_charge(6, brpl) == 600.0    # >5-15 kW: 100/kW
 
-# 2. Invented round-number fixtures following verified real-bill formulas
+# 2. Invented round-number fixtures following verified real-bill formulas.
+# Hand-verified calculation for 300_units_3kw_opted_out_oct2026_ppac (BSES BRPL, 20.44% PPAC):
+#   Energy Charge  = 200 * 3.00 + 100 * 4.50 = 600.00 + 450.00 = 1050.00
+#   Fixed Charge   = 3.0 kW * 50.00/kW                         =  150.00
+#   PPAC @ 20.44%  = (1050.00 + 150.00) * 20.44%               =  245.28  (energy PPAC: 214.62, fixed PPAC: 30.66)
+#   8% Deficit     = (1050.00 + 150.00) * 8%                   =   96.00  (8% on energy: 84.00)
+#   7% Pension     = (1050.00 + 150.00) * 7%                   =   84.00
+#   5% Elec. Tax   = (1050.00 + 214.62 + 84.00) * 5%           =   67.43  (1348.62 * 0.05 = 67.431)
+#   Net Bill       = 1050.00 + 150.00 + 245.28 + 96.00 + 84.00 + 67.43 = 1692.71
 fixtures = json.loads(
     (pathlib.Path(__file__).parent / "fixtures" / "delhi_round_fixtures.json").read_text(encoding="utf-8")
 )
@@ -26,10 +34,11 @@ for case in fixtures["cases"]:
         case["units"], t,
         sanctioned_load_kw=case["sanctioned_load_kw"],
         subsidy_opted_in=case["subsidy_opted_in"],
-        ppac_override=fixtures["ppac_percent"],
-        billing_month=fixtures["billing_month"],
+        billing_date=fixtures["billing_date"],
     )
     exp = case["expected"]
+    assert b["ppac"]["percent"] == fixtures["ppac_percent"], b["ppac"]
+    assert b["ppac"]["stale"] is False, b["ppac"]
     assert b["energy_charge"] == exp["energy_charge"], (case["name"], b)
     assert b["fixed_charge"] == exp["fixed_charge"], (case["name"], b)
     assert b["ppac"]["amount"] == exp["ppac_amount"], (case["name"], b)
@@ -68,24 +77,38 @@ assert c_350["units_to_cliff"] == 50
 assert c_350["cliff_is_estimate"] is True
 assert c_350["cliff_penalty_min"] < c_350["cliff_penalty_max"]
 
-# 6. PPAC staleness warning when billing_month > effective_month (2026-10)
+# 6. PPAC validity-window staleness: inside window (2026-12-18) -> not stale; outside (2027-01-15) -> stale
+r_fresh = analyze({
+    "utility": "bses_brpl",
+    "sanctioned_load_kw": 3,
+    "subsidy_opted_in": True,
+    "billing_date": "2026-12-18",
+    "manual": {"units_so_far": 220, "days_elapsed": 18, "billing_days": 30},
+    "appliances": [{"name": "heater", "watts": 2000, "hours_per_day": 3}],
+})
+assert r_fresh["breakdown"]["ppac"]["stale"] is False
+assert r_fresh["breakdown"]["ppac"]["percent"] == 20.44
+assert not any("PPAC order" in w for w in r_fresh["warnings"])
+
 r_stale = analyze({
     "utility": "bses_brpl",
     "sanctioned_load_kw": 3,
     "subsidy_opted_in": True,
-    "billing_month": "2026-12",
+    "billing_date": "2027-01-15",
     "manual": {"units_so_far": 220, "days_elapsed": 18, "billing_days": 30},
     "appliances": [{"name": "heater", "watts": 2000, "hours_per_day": 3}],
 })
 assert r_stale["breakdown"]["ppac"]["stale"] is True
 assert r_stale["cliff_is_estimate"] is True
 assert r_stale["cliff_penalty_min"] < r_stale["cliff_penalty_max"]
-assert any("PPAC config is from 2026-10" in w for w in r_stale["warnings"])
+assert any("PPAC order (2026-12-10)" in w for w in r_stale["warnings"])
 assert any("estimates" in w for w in r_stale["warnings"])
 assert "(estimate)" in r_stale["explanation"]
 
-# 7. BYPL loads cleanly too
-assert bill(300, bypl, sanctioned_load_kw=2, subsidy_opted_in=False, billing_month="2026-10") > 0
+# 7. BYPL loads cleanly with 19.93% PPAC
+b_bypl = bill_breakdown(300, bypl, sanctioned_load_kw=2, subsidy_opted_in=False, billing_date="2026-12-18")
+assert b_bypl["ppac"]["percent"] == 19.93
+assert b_bypl["net_bill"] > 0
 
 # 8. What-if simulation: cutting heater from 3h to 1h over remaining 12 days drops 410 -> 362 units
 r_wi = analyze({

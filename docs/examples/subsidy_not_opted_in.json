@@ -1,12 +1,12 @@
 {
-  "id": "d77b9258ee89",
+  "id": "e02ed4c96cfd",
   "projected_units": 350,
-  "projected_bill": 1893.69,
+  "projected_bill": 2011.9,
   "current_slab": "201-400",
   "next_slab_at": 400,
   "units_to_cliff": 50,
-  "cliff_penalty_min": 8.67,
-  "cliff_penalty_max": 8.67,
+  "cliff_penalty_min": 9.22,
+  "cliff_penalty_max": 9.22,
   "cliff_is_estimate": false,
   "subsidy_opted_in": false,
   "cliff": {
@@ -14,8 +14,8 @@
     "next_cliff_at": 400,
     "units_to_cliff": 50,
     "cliff_type": "slab_boundary",
-    "cliff_penalty_min": 8.67,
-    "cliff_penalty_max": 8.67,
+    "cliff_penalty_min": 9.22,
+    "cliff_penalty_max": 9.22,
     "cliff_is_estimate": false
   },
   "breakdown": {
@@ -29,33 +29,34 @@
     },
     "surcharges_total": 213.75,
     "ppac": {
-      "amount": 178.12,
-      "fppas_energy": 159.38,
-      "fppas_fixed": 18.75,
-      "percent": 12.5,
+      "amount": 291.27,
+      "fppas_energy": 260.61,
+      "fppas_fixed": 30.66,
+      "percent": 20.44,
       "effective_month": "2026-10",
       "order_date": "2026-12-10",
+      "valid_from": "2026-12-10",
+      "valid_until": "2027-01-10",
       "source_url": "https://www.derc.gov.in",
-      "stale": true,
-      "warning": "PPAC config is from 2026-10 (order 2026-12-10); current billing month is 2026-12, so PPAC may be outdated.",
+      "stale": false,
+      "warning": null,
       "overridden": false
     },
-    "electricity_tax": 76.82,
+    "electricity_tax": 81.88,
     "electricity_tax_status": "validated_on_real_bill_high_consumption",
-    "gross_bill": 1893.69,
+    "gross_bill": 2011.9,
     "subsidy_opted_in": false,
     "subsidy_applied": false,
     "subsidy_discount": 0.0,
     "subsidy_status": "unverified",
-    "net_bill": 1893.69
+    "net_bill": 2011.9
   },
   "warnings": [
-    "PPAC config is from 2026-10 (order 2026-12-10); current billing month is 2026-12, so PPAC may be outdated.",
     "Electricity tax base was validated on a high-consumption real bill; a small-load domestic bill has not been seen."
   ],
   "advice": [],
   "advice_note": "Even switching your listed appliances off for the rest of the month would not bring you down to 200 units.",
   "confidence": "high",
   "tariff_source": "Official DERC Tariff Schedule for FY 2021-22 (Petition No. 01/2021), dated 2021-09-30, Pages 5-8 of 14",
-  "explanation": "At your current pace you will use about 350 units and pay about Rs 1893.69 (slab 201-400). You are 50 units away from the next cliff. Crossing it adds ~Rs 8.67. Even switching your listed appliances off for the rest of the month would not bring you down to 200 units."
+  "explanation": "At your current pace you will use about 350 units and pay about Rs 2011.9 (slab 201-400). You are 50 units away from the next cliff. Crossing it adds ~Rs 9.22. Even switching your listed appliances off for the rest of the month would not bring you down to 200 units."
 }

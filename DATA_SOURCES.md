@@ -5,7 +5,7 @@ Every external data source and library used in PeakMeter is recorded below.
 ## Official Regulatory & Utility Tariff Sources
 1. **Official DERC Tariff Schedule for FY 2021-22** — [https://www.derc.gov.in](https://www.derc.gov.in)
    - Tariff Orders for FY 2021-22 (Petition No. 01/2021 for BRPL, Petition No. 02/2021 for BYPL), dated 2021-09-30 (Pages 5–8 of 14): Domestic energy slabs, load-based fixed charges, 8% deficit recovery surcharge, 7% Pension Trust surcharge, and statutory tax exclusion.
-   - DERC FPPAS / PPAC Order dated 2026-12-10 (for October 2026): Normative 10% cap (Regulation 134(d)) relaxed to 12.5% ceiling (Regulation 172) for October 2026 billing cycles; prudence-checked admissible rates were 35.77% (BRPL) and 26.54% (BYPL), charged on Energy Charges + Fixed Charges. Config stores the 12.5% charged ceiling.
+   - DERC FPPAS / PPAC Order dated 2026-12-10 (for October 2026, Paragraphs 1(a)–1(c)): Paragraph 1(a) raises the normative 10% cap to 12.5% for October 2026; Paragraph 1(b) permits additional recovery of 7.94% (BRPL) and 7.43% (BYPL), giving charged totals of 20.44% (BRPL) and 19.93% (BYPL) vs. admissible 35.77% (BRPL) and 26.54% (BYPL); Paragraph 1(c) makes the allowance recoverable for one month from the order date (2026-12-10 to 2027-01-10). Charged on Energy Charges + Fixed Charges.
    - Public regulatory orders (Delhi Electricity Regulatory Commission).
 
 2. **Private Real BRPL Bill (High-Consumption Reference)**

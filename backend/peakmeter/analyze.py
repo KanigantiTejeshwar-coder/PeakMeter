@@ -7,6 +7,7 @@ from .projection import confidence, project_units
 from .tariff import bill_breakdown, detect_cliffs, load_tariff, slab_info
 
 _BILLING_MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+_BILLING_DATE_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
 
 
 def _validate_manual(manual: dict) -> tuple[float, int, int]:
@@ -49,7 +50,8 @@ def _validate_appliances(appliances: list) -> list[dict]:
 def _compute_what_if(what_if: dict, appliances: list[dict], projected: int,
                      days_remaining: int, tariff: dict, sanctioned_load_kw: float,
                      subsidy_opted_in: bool, ppac_override: float | None,
-                     billing_month: str | None, baseline_bill: float) -> dict:
+                     billing_month: str | None, billing_date: str | None,
+                     baseline_bill: float) -> dict:
     if not isinstance(what_if, dict):
         raise ValidationError("INVALID_TYPE", "what_if must be an object", "what_if")
     overrides = what_if.get("appliance_hours", what_if)
@@ -77,6 +79,7 @@ def _compute_what_if(what_if: dict, appliances: list[dict], projected: int,
         subsidy_opted_in=subsidy_opted_in,
         ppac_override=ppac_override,
         billing_month=billing_month,
+        billing_date=billing_date,
     )
     wi_cliff = detect_cliffs(
         wi_units, tariff,
@@ -84,6 +87,7 @@ def _compute_what_if(what_if: dict, appliances: list[dict], projected: int,
         subsidy_opted_in=subsidy_opted_in,
         ppac_override=ppac_override,
         billing_month=billing_month,
+        billing_date=billing_date,
     )
     return {
         "appliance_hours": overrides,
@@ -131,6 +135,10 @@ def analyze(payload: dict) -> dict:
     if billing_month is not None and not _BILLING_MONTH_RE.match(str(billing_month)):
         raise ValidationError("INVALID_FORMAT", "billing_month must be in YYYY-MM format", "billing_month")
 
+    billing_date = payload.get("billing_date")
+    if billing_date is not None and not _BILLING_DATE_RE.match(str(billing_date)):
+        raise ValidationError("INVALID_FORMAT", "billing_date must be in YYYY-MM-DD format", "billing_date")
+
     appliances = _validate_appliances(payload.get("appliances", []))
     days_remaining = billing_days - days_elapsed
 
@@ -142,6 +150,7 @@ def analyze(payload: dict) -> dict:
         subsidy_opted_in=subsidy_opted_in,
         ppac_override=ppac_override,
         billing_month=billing_month,
+        billing_date=billing_date,
     )
     cliff = detect_cliffs(
         projected, tariff,
@@ -149,6 +158,7 @@ def analyze(payload: dict) -> dict:
         subsidy_opted_in=subsidy_opted_in,
         ppac_override=ppac_override,
         billing_month=billing_month,
+        billing_date=billing_date,
     )
     advice, note = build_advice(
         projected, tariff, appliances, days_remaining,
@@ -194,7 +204,7 @@ def analyze(payload: dict) -> dict:
         result["what_if"] = _compute_what_if(
             payload["what_if"], appliances, projected, days_remaining, tariff,
             sanctioned_load_kw, subsidy_opted_in, ppac_override, billing_month,
-            breakdown["net_bill"],
+            billing_date, breakdown["net_bill"],
         )
 
     result["explanation"] = explain(result, payload)

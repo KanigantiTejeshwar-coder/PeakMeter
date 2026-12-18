@@ -4,7 +4,7 @@ from .tariff import bill, detect_cliffs
 
 def build_advice(projected_units, tariff, appliances, days_remaining,
                  sanctioned_load_kw=1.0, subsidy_opted_in=False,
-                 ppac_override=None, billing_month=None):
+                 ppac_override=None, billing_month=None, billing_date=None):
     """Cut every appliance by the same % so the projection lands on the
     top of the previous cliff/slab. Returns (advice_list, note)."""
     cliff = detect_cliffs(
@@ -13,6 +13,7 @@ def build_advice(projected_units, tariff, appliances, days_remaining,
         subsidy_opted_in=subsidy_opted_in,
         ppac_override=ppac_override,
         billing_month=billing_month,
+        billing_date=billing_date,
     )
     lower = cliff["lower_cliff"]
     if lower == 0:
@@ -36,6 +37,7 @@ def build_advice(projected_units, tariff, appliances, days_remaining,
         subsidy_opted_in=subsidy_opted_in,
         ppac_override=ppac_override,
         billing_month=billing_month,
+        billing_date=billing_date,
     )
     bill_target = bill(
         lower, tariff,
@@ -43,6 +45,7 @@ def build_advice(projected_units, tariff, appliances, days_remaining,
         subsidy_opted_in=subsidy_opted_in,
         ppac_override=ppac_override,
         billing_month=billing_month,
+        billing_date=billing_date,
     )
     total_saving = round(max(0.0, bill_now - bill_target), 2)
     advice = []

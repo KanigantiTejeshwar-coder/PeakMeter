@@ -94,8 +94,8 @@ def _compute_base(base_name: str, energy: float, fixed: float,
 
 
 def ppac_info(tariff: dict, ppac_override: float | None = None,
-              billing_month: str | None = None) -> dict:
-    """Return PPAC rate metadata and staleness warning if config is outdated."""
+              billing_month: str | None = None, billing_date: str | None = None) -> dict:
+    """Return PPAC rate metadata and staleness warning outside validity window."""
     cfg = load_ppac(tariff)
     if not cfg and ppac_override is None:
         return {
@@ -103,15 +103,26 @@ def ppac_info(tariff: dict, ppac_override: float | None = None,
             "base": "energy_plus_fixed",
             "effective_month": None,
             "order_date": None,
+            "valid_from": None,
+            "valid_until": None,
             "source_url": None,
             "stale": False,
             "warning": None,
             "overridden": False,
         }
 
-    current_month = billing_month or date.today().strftime("%Y-%m")
+    today_str = date.today().isoformat()
+    if billing_date:
+        check_date = billing_date
+    elif billing_month:
+        check_date = today_str if billing_month == date.today().strftime("%Y-%m") else f"{billing_month}-01"
+    else:
+        check_date = today_str
+
     effective_month = cfg.get("effective_month") if cfg else None
     order_date = cfg.get("order_date") if cfg else None
+    valid_from = cfg.get("valid_from") if cfg else None
+    valid_until = cfg.get("valid_until") if cfg else None
     source_url = cfg.get("source_url") if cfg else None
     base = cfg.get("base", "energy_plus_fixed") if cfg else "energy_plus_fixed"
 
@@ -121,24 +132,36 @@ def ppac_info(tariff: dict, ppac_override: float | None = None,
             "base": base,
             "effective_month": effective_month,
             "order_date": order_date,
+            "valid_from": valid_from,
+            "valid_until": valid_until,
             "source_url": source_url,
             "stale": False,
             "warning": None,
             "overridden": True,
         }
 
-    stale = bool(effective_month and effective_month < current_month)
-    warning = None
-    if stale:
+    if valid_from and valid_until:
+        stale = not (valid_from <= check_date <= valid_until)
+        warning = (
+            f"PPAC order ({order_date}) is valid from {valid_from} to {valid_until}; "
+            f"check date {check_date} is outside this window, so PPAC may be outdated."
+        ) if stale else None
+    else:
+        current_month = billing_month or date.today().strftime("%Y-%m")
+        stale = bool(effective_month and effective_month < current_month)
         warning = (
             f"PPAC config is from {effective_month} (order {order_date}); "
             f"current billing month is {current_month}, so PPAC may be outdated."
-        )
+        ) if stale else None
+
+    pct = float(cfg.get("total_percent", cfg.get("percent", 0.0)))
     return {
-        "percent": float(cfg.get("percent", 0.0)),
+        "percent": pct,
         "base": base,
         "effective_month": effective_month,
         "order_date": order_date,
+        "valid_from": valid_from,
+        "valid_until": valid_until,
         "source_url": source_url,
         "stale": stale,
         "warning": warning,
@@ -201,12 +224,15 @@ def _apply_subsidy(units: float, energy: float, fixed: float,
 
 def bill_breakdown(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
                    subsidy_opted_in: bool = False, ppac_override: float | None = None,
-                   billing_month: str | None = None) -> dict:
+                   billing_month: str | None = None, billing_date: str | None = None) -> dict:
     """Compute full deterministic line-item bill breakdown."""
     energy = round(energy_charge(units, tariff), 2)
     fixed = round(fixed_charge(sanctioned_load_kw, tariff), 2)
 
-    ppac_meta = ppac_info(tariff, ppac_override=ppac_override, billing_month=billing_month)
+    ppac_meta = ppac_info(
+        tariff, ppac_override=ppac_override,
+        billing_month=billing_month, billing_date=billing_date,
+    )
     ppac_pct = ppac_meta["percent"]
     fppas_energy = round(energy * ppac_pct / 100.0, 2)
     fppas_fixed = round(fixed * ppac_pct / 100.0, 2) if ppac_meta["base"] == "energy_plus_fixed" else 0.0
@@ -272,6 +298,8 @@ def bill_breakdown(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
             "percent": ppac_pct,
             "effective_month": ppac_meta["effective_month"],
             "order_date": ppac_meta["order_date"],
+            "valid_from": ppac_meta["valid_from"],
+            "valid_until": ppac_meta["valid_until"],
             "source_url": ppac_meta["source_url"],
             "stale": ppac_meta["stale"],
             "warning": ppac_meta["warning"],
@@ -290,7 +318,7 @@ def bill_breakdown(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
 
 def bill(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
          subsidy_opted_in: bool = False, ppac_override: float | None = None,
-         billing_month: str | None = None) -> float:
+         billing_month: str | None = None, billing_date: str | None = None) -> float:
     """Return final net payable bill (rounded to 2 decimals)."""
     return bill_breakdown(
         units, tariff,
@@ -298,6 +326,7 @@ def bill(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
         subsidy_opted_in=subsidy_opted_in,
         ppac_override=ppac_override,
         billing_month=billing_month,
+        billing_date=billing_date,
     )["net_bill"]
 
 
@@ -320,7 +349,7 @@ def slab_info(units: float, tariff: dict) -> dict:
 
 def detect_cliffs(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
                   subsidy_opted_in: bool = False, ppac_override: float | None = None,
-                  billing_month: str | None = None) -> dict:
+                  billing_month: str | None = None, billing_date: str | None = None) -> dict:
     """Automatically detect slab and subsidy cliff boundaries around `units`.
 
     When an active subsidy tier is unverified and lists `plausible_bases`,
@@ -380,12 +409,12 @@ def detect_cliffs(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
             b_at = bill(
                 next_cliff, alt, sanctioned_load_kw=sanctioned_load_kw,
                 subsidy_opted_in=subsidy_opted_in, ppac_override=ppac_override,
-                billing_month=billing_month,
+                billing_month=billing_month, billing_date=billing_date,
             )
             b_after = bill(
                 next_cliff + 1, alt, sanctioned_load_kw=sanctioned_load_kw,
                 subsidy_opted_in=subsidy_opted_in, ppac_override=ppac_override,
-                billing_month=billing_month,
+                billing_month=billing_month, billing_date=billing_date,
             )
             penalties.append(round(b_after - b_at, 2))
         penalty_min = min(penalties)
@@ -395,12 +424,12 @@ def detect_cliffs(units: float, tariff: dict, sanctioned_load_kw: float = 1.0,
         b_at = bill(
             next_cliff, tariff, sanctioned_load_kw=sanctioned_load_kw,
             subsidy_opted_in=subsidy_opted_in, ppac_override=ppac_override,
-            billing_month=billing_month,
+            billing_month=billing_month, billing_date=billing_date,
         )
         b_after = bill(
             next_cliff + 1, tariff, sanctioned_load_kw=sanctioned_load_kw,
             subsidy_opted_in=subsidy_opted_in, ppac_override=ppac_override,
-            billing_month=billing_month,
+            billing_month=billing_month, billing_date=billing_date,
         )
         penalty_min = penalty_max = round(b_after - b_at, 2)
         is_estimate = bool(in_sub and subsidy_cfg.get("status") == "unverified")

@@ -3,12 +3,20 @@
   "charge_name": "FPPAS / PPAC",
   "effective_month": "2026-10",
   "order_date": "2026-12-10",
-  "source": "DERC FPPAS Order for October 2026, dated 2026-12-10",
+  "valid_from": "2026-12-10",
+  "valid_until": "2027-01-10",
+  "source": "DERC FPPAS Order for October 2026, dated 2026-12-10 (Paragraphs 1(a)-1(c))",
   "source_url": "https://www.derc.gov.in",
+  "paragraphs": {
+    "1(a)": "Raises the normative 10% FPPAS cap to 12.5% for October 2026.",
+    "1(b)": "Permits additional FPPAS recovery for October 2026 at 7.94% for BRPL (charged total = 12.5% + 7.94% = 20.44%).",
+    "1(c)": "Allowance is recoverable for one month from the date of the order (2026-12-10 to 2027-01-10)."
+  },
   "base": "energy_plus_fixed",
-  "percent": 12.5,
+  "cap_percent": 12.5,
+  "additional_percent": 7.94,
+  "total_percent": 20.44,
   "admissible_percent": 35.77,
-  "verified": true,
-  "note": "DERC relaxed the normative 10% FPPAS ceiling to 12.5% for October 2026 billing cycles; prudence-checked admissible FPPAS for BRPL was 35.77%. Charged on total Energy Charges + Fixed Charges."
+  "status": "documented_in_official_text",
+  "note": "Base (Energy Charges + Fixed Charges) verified on private real BRPL bill. Confirm 20.44% charged rate on a real December 2026 bill."
 }
-
