@@ -9,6 +9,7 @@ data-driven from JSON configs under tariffs/.
 import copy
 from datetime import date
 import json
+import os
 from pathlib import Path
 from .errors import ValidationError
 
@@ -20,6 +21,8 @@ def load_tariff(utility: str) -> dict:
     if not isinstance(utility, str) or not utility.strip():
         raise ValidationError("MISSING_FIELD", "utility must be a non-empty string", "utility")
     safe = "".join(c for c in utility if c.isalnum() or c in "-_").lower()
+    if safe == "sample" and os.getenv("PEAKMETER_ALLOW_SAMPLE") != "1":
+        raise ValidationError("UNKNOWN_UTILITY", f"Unknown utility '{utility}'", "utility")
     path = TARIFF_DIR / f"{safe}.json"
     if not safe or not path.exists():
         raise ValidationError("UNKNOWN_UTILITY", f"Unknown utility '{utility}'", "utility")

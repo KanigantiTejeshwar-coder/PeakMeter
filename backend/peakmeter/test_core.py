@@ -1,4 +1,5 @@
-import sys, pathlib
+import os, sys, pathlib
+os.environ["PEAKMETER_ALLOW_SAMPLE"] = "1"
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 from peakmeter.tariff import load_tariff, bill, slab_info
 from peakmeter.projection import project_units
