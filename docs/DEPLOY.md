@@ -16,8 +16,9 @@ sam build
 ```
 
 ### Inspect the Build Folder
-Before deploying, inspect `.aws-sam\build\PeakMeterFunction\` to confirm that test files and dummy tariffs were not packaged:
+Before deploying, inspect `.aws-sam\build\PeakMeterFunction\` to confirm that test files and dummy tariffs were not packaged, and that mock examples are included:
 - `Get-ChildItem -Recurse .aws-sam\build\PeakMeterFunction\peakmeter`
+- Confirm **`mock_examples\`** IS present (needed for `MockMode=1`).
 - Confirm **`sample.json`**, **`fixtures\`**, and **`test_*.py`** are **not** present.
 - Note: Even if `sample.json` were present, `load_tariff("sample")` refuses it with `400 UNKNOWN_UTILITY` unless `PEAKMETER_ALLOW_SAMPLE=1` is set (which is never set in `template.yaml`).
 
@@ -73,10 +74,10 @@ cd D:\PeakMeter\PeakMeter\backend
 sam deploy --parameter-overrides MockMode=0 CorsAllowOrigin=https://your-frontend.example ReservedConcurrency=0
 ```
 
-Then re-run the smoke test from `D:\PeakMeter\PeakMeter`:
+Then re-run the smoke test in strict real mode from `D:\PeakMeter\PeakMeter`:
 
 ```powershell
-python scripts\smoke_test.py https://<api-id>.execute-api.<region>.amazonaws.com
+python scripts\smoke_test.py https://<api-id>.execute-api.<region>.amazonaws.com --mode real
 ```
 
 In live mode, `smoke_test.py` checks `410` projected units, `2423.30` projected bill, `cliff_penalty_min: 759.22`, `cliff_penalty_max: 809.22`, `cliff_is_estimate: true`, and DynamoDB `GET /result/{id}`.
@@ -90,3 +91,4 @@ To delete all AWS resources (`ResultsTable`, `PeakMeterApi`, `PeakMeterFunction`
 cd D:\PeakMeter\PeakMeter\backend
 sam delete --stack-name peakmeter-backend
 ```
+

@@ -1,0 +1,63 @@
+{
+  "id": "30110b8c0c98",
+  "projected_units": 180,
+  "projected_bill": 0.0,
+  "current_slab": "1-200",
+  "next_slab_at": 200,
+  "units_to_cliff": 20,
+  "cliff_penalty_min": 455.87,
+  "cliff_penalty_max": 609.49,
+  "cliff_is_estimate": true,
+  "subsidy_opted_in": true,
+  "cliff": {
+    "lower_cliff": 0,
+    "next_cliff_at": 200,
+    "units_to_cliff": 20,
+    "cliff_type": "both",
+    "cliff_penalty_min": 455.87,
+    "cliff_penalty_max": 609.49,
+    "cliff_is_estimate": true
+  },
+  "breakdown": {
+    "units": 180,
+    "sanctioned_load_kw": 2.0,
+    "energy_charge": 540.0,
+    "fixed_charge": 40.0,
+    "surcharges": {
+      "deficit_recovery": 46.4,
+      "pension_trust": 40.6
+    },
+    "surcharges_total": 87.0,
+    "ppac": {
+      "amount": 118.55,
+      "fppas_energy": 110.38,
+      "fppas_fixed": 8.18,
+      "percent": 20.44,
+      "effective_month": "2026-10",
+      "order_date": "2026-12-10",
+      "valid_from": "2026-12-10",
+      "valid_until": "2027-01-10",
+      "source_url": "https://www.derc.gov.in",
+      "stale": false,
+      "warning": null,
+      "overridden": false
+    },
+    "electricity_tax": 34.68,
+    "electricity_tax_status": "validated_on_real_bill_high_consumption",
+    "gross_bill": 820.23,
+    "subsidy_opted_in": true,
+    "subsidy_applied": true,
+    "subsidy_discount": 820.23,
+    "subsidy_status": "unverified",
+    "net_bill": 0.0
+  },
+  "warnings": [
+    "201-400 unit subsidy base is unverified; cliff_penalty_min/max and subsidy are estimates.",
+    "Electricity tax base was validated on a high-consumption real bill; a small-load domestic bill has not been seen."
+  ],
+  "advice": [],
+  "advice_note": "Already in the lowest slab.",
+  "confidence": "high",
+  "tariff_source": "Official DERC Tariff Schedule for FY 2021-22 (Petition No. 01/2021), dated 2021-09-30, Pages 5-8 of 14",
+  "explanation": "At your current pace you will use about 180 units and pay about Rs 0.0 (slab 1-200). You are 20 units away from the next cliff. Crossing it adds Rs 455.87-Rs 609.49 (estimate). Already in the lowest slab."
+}

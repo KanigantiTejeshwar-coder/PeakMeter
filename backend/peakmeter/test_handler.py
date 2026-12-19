@@ -2,7 +2,10 @@ import base64
 import json
 import os
 import pathlib
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 from unittest.mock import patch
 
@@ -143,6 +146,46 @@ with patch.object(db, "_table", return_value=_FakeTable()):
     expires = saved_items[0]["expires_at"]
     assert isinstance(expires, int) and not isinstance(expires, bool)
     assert now + 6 * 24 * 60 * 60 <= expires <= now + 8 * 24 * 60 * 60
+
+# 11. Packaged backend isolation test: copy ONLY backend/ to temp dir (no docs/ next to it)
+repo_root = pathlib.Path(__file__).resolve().parents[2]
+with tempfile.TemporaryDirectory() as tmp:
+    pkg_backend = pathlib.Path(tmp) / "backend"
+    shutil.copytree(repo_root / "backend", pkg_backend)
+    assert not (pathlib.Path(tmp) / "docs").exists()
+    env = dict(os.environ, PEAKMETER_MOCK="1")
+    proc = subprocess.run(
+        [
+            sys.executable, "-c",
+            "import json, sys; sys.path.insert(0, r'" + str(pkg_backend) + "'); "
+            "from peakmeter import handler; "
+            "r = handler.lambda_handler({'httpMethod': 'POST', 'path': '/analyze', 'body': '{}'}, None); "
+            "b = json.loads(r['body']); "
+            "assert r['statusCode'] == 200 and b['mock'] is True and r['headers']['X-PeakMeter-Mock'] == '1'",
+        ],
+        env=env, capture_output=True, text=True, check=True,
+    )
+
+# 12. Sync check: backend/peakmeter/mock_examples/ must match docs/examples/
+docs_examples = repo_root / "docs" / "examples"
+mock_examples = pathlib.Path(__file__).resolve().parent / "mock_examples"
+docs_files = sorted(p.name for p in docs_examples.glob("*.json"))
+mock_files = sorted(p.name for p in mock_examples.glob("*.json"))
+assert docs_files == mock_files, (docs_files, mock_files)
+for fname in docs_files:
+    assert json.loads((docs_examples / fname).read_text(encoding="utf-8")) == json.loads(
+        (mock_examples / fname).read_text(encoding="utf-8")
+    ), f"Out of sync: {fname}"
+
+# 13. smoke_test.py --mode real rejects mock responses
+sys.path.insert(0, str(repo_root / "scripts"))
+import smoke_test
+with patch.object(smoke_test, "_request", side_effect=[
+    (200, {}, {"status": "ok"}),
+    (200, {"x-peakmeter-mock": "1"}, {"mock": True, "projected_units": 410}),
+]):
+    with patch.object(sys, "argv", ["smoke_test.py", "https://example.test", "--mode", "real"]):
+        assert smoke_test.main() == 1
 
 print("all handler tests passed")
 

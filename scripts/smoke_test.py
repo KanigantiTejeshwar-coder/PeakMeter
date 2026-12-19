@@ -36,6 +36,12 @@ def _check(name: str, ok: bool, detail: str = "") -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Smoke test a deployed PeakMeter API.")
     parser.add_argument("base_url", help="Deployed API base URL (without trailing slash)")
+    parser.add_argument(
+        "--mode",
+        choices=("auto", "real", "mock"),
+        default="auto",
+        help="Expected API mode; 'real' fails if a mock response is returned",
+    )
     args = parser.parse_args()
     base = args.base_url.rstrip("/")
 
@@ -59,6 +65,13 @@ def main() -> int:
     }
     code, hdrs, body = _request("POST", f"{base}/analyze", demo_req)
     is_mock = body.get("mock") is True or hdrs.get("x-peakmeter-mock") == "1"
+
+    if args.mode == "real" and is_mock:
+        _check("POST /analyze (real mode guard)", False, "received mock response in real mode")
+        return 1
+    if args.mode == "mock" and not is_mock:
+        _check("POST /analyze (mock mode guard)", False, "expected mock response, got live response")
+        return 1
 
     if is_mock:
         all_ok &= _check(
@@ -109,3 +122,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

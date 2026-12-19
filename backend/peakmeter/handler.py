@@ -16,7 +16,7 @@ from peakmeter.db import get_result, save_result
 from peakmeter.errors import ValidationError
 
 logger = logging.getLogger(__name__)
-EXAMPLES_DIR = Path(__file__).resolve().parents[2] / "docs" / "examples"
+EXAMPLES_DIR = Path(__file__).resolve().parent / "mock_examples"
 
 
 def _headers(extra: dict[str, str] | None = None) -> dict[str, str]:

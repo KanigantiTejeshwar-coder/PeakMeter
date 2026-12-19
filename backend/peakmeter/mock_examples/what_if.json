@@ -1,0 +1,131 @@
+{
+  "id": "914d08e64535",
+  "projected_units": 410,
+  "projected_bill": 2423.3,
+  "current_slab": "401-800",
+  "next_slab_at": 800,
+  "units_to_cliff": 390,
+  "cliff_penalty_min": 9.93,
+  "cliff_penalty_max": 9.93,
+  "cliff_is_estimate": false,
+  "subsidy_opted_in": true,
+  "cliff": {
+    "lower_cliff": 400,
+    "next_cliff_at": 800,
+    "units_to_cliff": 390,
+    "cliff_type": "slab_boundary",
+    "cliff_penalty_min": 9.93,
+    "cliff_penalty_max": 9.93,
+    "cliff_is_estimate": false
+  },
+  "breakdown": {
+    "units": 410,
+    "sanctioned_load_kw": 3.0,
+    "energy_charge": 1565.0,
+    "fixed_charge": 150.0,
+    "surcharges": {
+      "deficit_recovery": 137.2,
+      "pension_trust": 120.05
+    },
+    "surcharges_total": 257.25,
+    "ppac": {
+      "amount": 350.55,
+      "fppas_energy": 319.89,
+      "fppas_fixed": 30.66,
+      "percent": 20.44,
+      "effective_month": "2026-10",
+      "order_date": "2026-12-10",
+      "valid_from": "2026-12-10",
+      "valid_until": "2027-01-10",
+      "source_url": "https://www.derc.gov.in",
+      "stale": false,
+      "warning": null,
+      "overridden": false
+    },
+    "electricity_tax": 100.5,
+    "electricity_tax_status": "validated_on_real_bill_high_consumption",
+    "gross_bill": 2423.3,
+    "subsidy_opted_in": true,
+    "subsidy_applied": false,
+    "subsidy_discount": 0.0,
+    "subsidy_status": "unverified",
+    "net_bill": 2423.3
+  },
+  "warnings": [
+    "201-400 unit subsidy base is unverified; cliff_penalty_min/max and subsidy are estimates.",
+    "Electricity tax base was validated on a high-consumption real bill; a small-load domestic bill has not been seen."
+  ],
+  "advice": [
+    {
+      "appliance": "heater",
+      "cut_minutes_per_day": 20,
+      "saves": 673.77
+    },
+    {
+      "appliance": "geyser",
+      "cut_minutes_per_day": 7,
+      "saves": 168.44
+    }
+  ],
+  "advice_note": "Cutting this much lands you at 400 units, one slab lower.",
+  "confidence": "high",
+  "tariff_source": "Official DERC Tariff Schedule for FY 2021-22 (Petition No. 01/2021), dated 2021-09-30, Pages 5-8 of 14",
+  "what_if": {
+    "appliance_hours": {
+      "heater": 1.0
+    },
+    "projected_units": 362,
+    "delta_units": -48,
+    "projected_bill": 1424.01,
+    "bill_savings": 999.29,
+    "current_slab": "201-400",
+    "next_slab_at": 400,
+    "units_to_cliff": 38,
+    "cliff_penalty_min": 759.22,
+    "cliff_penalty_max": 809.22,
+    "cliff_is_estimate": true,
+    "cliff": {
+      "lower_cliff": 200,
+      "next_cliff_at": 400,
+      "units_to_cliff": 38,
+      "cliff_type": "both",
+      "cliff_penalty_min": 759.22,
+      "cliff_penalty_max": 809.22,
+      "cliff_is_estimate": true
+    },
+    "breakdown": {
+      "units": 362,
+      "sanctioned_load_kw": 3.0,
+      "energy_charge": 1329.0,
+      "fixed_charge": 150.0,
+      "surcharges": {
+        "deficit_recovery": 118.32,
+        "pension_trust": 103.53
+      },
+      "surcharges_total": 221.85,
+      "ppac": {
+        "amount": 302.31,
+        "fppas_energy": 271.65,
+        "fppas_fixed": 30.66,
+        "percent": 20.44,
+        "effective_month": "2026-10",
+        "order_date": "2026-12-10",
+        "valid_from": "2026-12-10",
+        "valid_until": "2027-01-10",
+        "source_url": "https://www.derc.gov.in",
+        "stale": false,
+        "warning": null,
+        "overridden": false
+      },
+      "electricity_tax": 85.35,
+      "electricity_tax_status": "validated_on_real_bill_high_consumption",
+      "gross_bill": 2088.51,
+      "subsidy_opted_in": true,
+      "subsidy_applied": true,
+      "subsidy_discount": 664.5,
+      "subsidy_status": "unverified",
+      "net_bill": 1424.01
+    }
+  },
+  "explanation": "At your current pace you will use about 410 units and pay about Rs 2423.3 (slab 401-800). You are 390 units away from the next cliff. Crossing it adds ~Rs 9.93. To drop a slab, cut heater by 20 min/day, geyser by 7 min/day."
+}
