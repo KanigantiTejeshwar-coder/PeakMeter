@@ -2,6 +2,19 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: PeakMeter - Winter electricity bill forecaster (Part A Backend)
 
+Parameters:
+  MockMode:
+    Type: String
+    Default: "1"
+    AllowedValues:
+      - "0"
+      - "1"
+    Description: Set to 1 to return saved example responses without running live analysis
+  CorsAllowOrigin:
+    Type: String
+    Default: "*"
+    Description: Allowed CORS origin for API Gateway and Lambda responses
+
 Globals:
   Function:
     Runtime: python3.12
@@ -11,6 +24,8 @@ Globals:
       Variables:
         RESULTS_TABLE: !Ref ResultsTable
         PEAKMETER_USE_AGENT: "0"
+        PEAKMETER_MOCK: !Ref MockMode
+        CORS_ALLOW_ORIGIN: !Ref CorsAllowOrigin
 
 Resources:
   ResultsTable:
@@ -23,29 +38,45 @@ Resources:
       KeySchema:
         - AttributeName: id
           KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
 
   PeakMeterApi:
     Type: AWS::Serverless::HttpApi
     Properties:
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 5
+        ThrottlingBurstLimit: 10
       CorsConfiguration:
         AllowOrigins:
-          - "*"
+          - !Ref CorsAllowOrigin
         AllowMethods:
           - GET
           - POST
           - OPTIONS
         AllowHeaders:
           - Content-Type
+          - Authorization
 
   PeakMeterFunction:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: .
       Handler: peakmeter.handler.lambda_handler
+      ReservedConcurrentExecutions: 5
       Policies:
-        - DynamoDBCrudPolicy:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ResultsTable
+        - DynamoDBWritePolicy:
             TableName: !Ref ResultsTable
       Events:
+        HealthGet:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PeakMeterApi
+            Path: /health
+            Method: GET
         AnalyzePost:
           Type: HttpApi
           Properties:
@@ -66,4 +97,3 @@ Outputs:
   ResultsTableName:
     Description: DynamoDB table for saved PeakMeter results
     Value: !Ref ResultsTable
-

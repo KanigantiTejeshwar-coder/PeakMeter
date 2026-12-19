@@ -3,4 +3,6 @@ peakmeter/fixtures/
 peakmeter/test_*.py
 peakmeter/__pycache__/
 **/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
 *.pyc
