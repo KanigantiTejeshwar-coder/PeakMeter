@@ -183,3 +183,5 @@ cython_debug/
 # Private reference docs and redacted bills (never commit)
 private/
 .pytest_cache/
+samconfig.toml
+.aws-sam/

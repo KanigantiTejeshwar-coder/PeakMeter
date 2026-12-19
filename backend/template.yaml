@@ -14,6 +14,14 @@ Parameters:
     Type: String
     Default: "*"
     Description: Allowed CORS origin for API Gateway and Lambda responses
+  ReservedConcurrency:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    Description: Optional Lambda reserved concurrency cap (0 = omitted; recommended for new AWS accounts)
+
+Conditions:
+  HasReservedConcurrency: !Not [!Equals [!Ref ReservedConcurrency, 0]]
 
 Globals:
   Function:
@@ -64,7 +72,7 @@ Resources:
     Properties:
       CodeUri: .
       Handler: peakmeter.handler.lambda_handler
-      ReservedConcurrentExecutions: 5
+      ReservedConcurrentExecutions: !If [HasReservedConcurrency, !Ref ReservedConcurrency, !Ref "AWS::NoValue"]
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref ResultsTable

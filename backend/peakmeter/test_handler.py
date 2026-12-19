@@ -76,7 +76,7 @@ ok_body = _body(r_ok)
 assert ok_body["projected_units"] == 410
 assert ok_body["projected_bill"] == 2423.3
 
-# 6. Mock mode (PEAKMETER_MOCK=1) returns saved example from docs/examples/
+# 6. Mock mode (PEAKMETER_MOCK=1) returns saved example with mock: true and X-PeakMeter-Mock: 1
 with patch.dict(os.environ, {"PEAKMETER_MOCK": "1"}):
     r_mock = handler.lambda_handler({
         "httpMethod": "POST",
@@ -84,7 +84,21 @@ with patch.dict(os.environ, {"PEAKMETER_MOCK": "1"}):
         "body": json.dumps({"utility": "bses_brpl", "manual": {"units_so_far": 1, "days_elapsed": 1, "billing_days": 30}}),
     }, None)
 assert r_mock["statusCode"] == 200
-assert _body(r_mock)["projected_units"] == 410
+assert r_mock["headers"].get("X-PeakMeter-Mock") == "1"
+mock_body = _body(r_mock)
+assert mock_body["mock"] is True
+assert mock_body["projected_units"] == 410
+
+# 6b. Dummy utility "sample" is refused unless PEAKMETER_ALLOW_SAMPLE=1
+with patch.dict(os.environ, {}, clear=False):
+    os.environ.pop("PEAKMETER_ALLOW_SAMPLE", None)
+    r_sample = handler.lambda_handler({
+        "httpMethod": "POST",
+        "path": "/analyze",
+        "body": json.dumps({"utility": "sample", "manual": {"units_so_far": 100, "days_elapsed": 10, "billing_days": 30}}),
+    }, None)
+assert r_sample["statusCode"] == 400
+assert _body(r_sample)["error"]["code"] == "UNKNOWN_UTILITY"
 
 # 7. Simulated DynamoDB save failure still returns 200
 with patch.object(handler, "save_result", side_effect=RuntimeError("ddb unavailable")):
@@ -116,7 +130,7 @@ with patch.object(handler, "analyze", side_effect=RuntimeError("boom")):
 assert r_500["statusCode"] == 500
 assert _body(r_500) == {"error": {"code": "INTERNAL_ERROR", "message": "Internal server error", "field": None}}
 
-# 10. db.save_result sets expires_at TTL (7 days)
+# 10. db.save_result sets expires_at TTL as integer epoch seconds (~7 days)
 saved_items = []
 class _FakeTable:
     def put_item(self, Item):
@@ -126,6 +140,9 @@ with patch.object(db, "_table", return_value=_FakeTable()):
     now = int(time.time())
     assert db.save_result({"id": "abc123", "projected_bill": 100.0}) is True
     assert len(saved_items) == 1
-    assert saved_items[0]["expires_at"] >= now + 6 * 24 * 60 * 60
+    expires = saved_items[0]["expires_at"]
+    assert isinstance(expires, int) and not isinstance(expires, bool)
+    assert now + 6 * 24 * 60 * 60 <= expires <= now + 8 * 24 * 60 * 60
 
 print("all handler tests passed")
+

@@ -19,19 +19,26 @@ logger = logging.getLogger(__name__)
 EXAMPLES_DIR = Path(__file__).resolve().parents[2] / "docs" / "examples"
 
 
-def _headers() -> dict[str, str]:
+def _headers(extra: dict[str, str] | None = None) -> dict[str, str]:
     origin = os.getenv("CORS_ALLOW_ORIGIN", "*")
-    return {
+    headers = {
         "Content-Type": "application/json",
         "Access-Control-Allow-Origin": origin,
         "Access-Control-Allow-Headers": "Content-Type,Authorization",
         "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
         "Vary": "Origin",
     }
+    if extra:
+        headers.update(extra)
+    return headers
 
 
-def _resp(code: int, body: Any) -> dict[str, Any]:
-    return {"statusCode": code, "headers": _headers(), "body": json.dumps(body, ensure_ascii=False)}
+def _resp(code: int, body: Any, extra_headers: dict[str, str] | None = None) -> dict[str, Any]:
+    return {
+        "statusCode": code,
+        "headers": _headers(extra_headers),
+        "body": json.dumps(body, ensure_ascii=False),
+    }
 
 
 def _err(code: int, err_code: str, message: str, field: str | None = None) -> dict[str, Any]:
@@ -64,7 +71,9 @@ def _mock_response(payload: dict) -> dict[str, Any]:
     else:
         name = "just_over_cliff.json"
     path = EXAMPLES_DIR / name
-    return json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["mock"] = True
+    return data
 
 
 def lambda_handler(event, context):
@@ -78,7 +87,7 @@ def lambda_handler(event, context):
         if method == "POST" and (path.endswith("/analyze") or path == "/"):
             payload = _parse_body(event)
             if os.getenv("PEAKMETER_MOCK") == "1":
-                return _resp(200, _mock_response(payload))
+                return _resp(200, _mock_response(payload), {"X-PeakMeter-Mock": "1"})
             result = analyze(payload)
             try:
                 save_result(result)
