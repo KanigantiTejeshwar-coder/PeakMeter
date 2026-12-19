@@ -47,3 +47,4 @@ def get_result(result_id: str) -> dict[str, Any] | None:
     if not item:
         return None
     return json.loads(item["payload"])
+

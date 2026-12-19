@@ -53,3 +53,4 @@ PeakMeter recommends cutting both appliances proportionally over the remaining `
 ## 6. `subsidy_opted_in: false` Comparison
 - **Projected Units & Bill at 410 units:** **`410 units`**, **`₹2,423.30`** (same as opted-in above 400 units, since subsidy is ₹0 above 400).
 - **Difference:** `next_slab_at` is `800` (`390 units` away, `cliff_is_estimate: false`) — cutting back to `400` units does **not** unlock the `₹759.22–₹809.22` subsidy cliff.
+

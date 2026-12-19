@@ -18,3 +18,4 @@ class ValidationError(ValueError):
                 "field": self.field,
             }
         }
+
