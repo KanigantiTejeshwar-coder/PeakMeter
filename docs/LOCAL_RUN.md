@@ -17,7 +17,25 @@ The server listens on `http://127.0.0.1:8000` with:
 - `PEAKMETER_MOCK=0` (real deterministic tariff engine)
 - `RESULTS_TABLE` unset (DynamoDB persistence is a no-op)
 
-## 2. Run the local smoke test (in a second PowerShell window)
+## 1b. Start the frontend (in a second terminal)
+
+From the repository root, while the local backend server above stays running:
+
+```powershell
+python -m http.server 5500 --directory Frontend/live
+```
+
+Then open `http://localhost:5500` (or `http://127.0.0.1:5500`) in your browser. Both origins are allowed by CORS on `scripts/local_server.py`.
+
+Leave both terminals open while using the app:
+- **Terminal 1 (backend):** `python scripts/local_server.py` (serves `http://127.0.0.1:8000`)
+- **Terminal 2 (frontend):** `python -m http.server 5500 --directory Frontend/live` (serves `http://localhost:5500`)
+
+The page in `Frontend/live/index.html` calls `POST http://127.0.0.1:8000/analyze` directly on load and opens on the **Overview** screen. If Terminal 1 is stopped or unreachable, the page clears forecast numbers and displays an error message instead of fallback numbers.
+
+> **Python on Windows:** If `python` opens the Microsoft Store instead of running Python, use the full path to your Python executable (for example, your Anaconda `python.exe`).
+
+## 2. Run the local smoke test (in a separate PowerShell window)
 
 From the repository root:
 
