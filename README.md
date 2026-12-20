@@ -21,3 +21,13 @@ python peakmeter/test_handler.py
 ```
 
 Without `RESULTS_TABLE`, analyses are returned without persisting to DynamoDB.
+
+## Run it locally
+Run the real deterministic handler over HTTP at `http://127.0.0.1:8000` (no AWS account or DynamoDB required):
+
+```powershell
+python scripts/local_server.py
+python scripts/smoke_test_local.py
+```
+
+See [docs/LOCAL_RUN.md](docs/LOCAL_RUN.md) for full Windows PowerShell instructions, including `sam validate --lint` and `sam build`.
